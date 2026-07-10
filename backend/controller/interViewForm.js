@@ -3,13 +3,13 @@ import { pool } from "../config/db.js";
 export const registerForm = async (req, res) => {
   try {
     const { role, experienceLevel, difficulty } = req.body;
-    const userId = req.user?.userId;   // from middleware
+    const userId = req.user?.userId; // from middleware
 
     // Validation
-    if (!role || !experienceLevel || !difficulty ||  !userId) {
+    if (!role || !experienceLevel || !difficulty || !userId) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required"
+        message: "All fields are required",
       });
     }
 
@@ -34,23 +34,21 @@ ON DUPLICATE KEY UPDATE
 
     res.status(200).json({
       success: true,
-      message: isUpdate 
-        ? "Interview settings updated successfully" 
+      message: isUpdate
+        ? "Interview settings updated successfully"
         : "New interview session created successfully",
       data: {
         userId,
         role,
         experienceLevel,
         difficulty,
-
-      }
+      },
     });
-
   } catch (err) {
     console.error("Error saving interview form:", err);
     res.status(500).json({
       success: false,
-      message: "Failed to save interview settings"
+      message: "Failed to save interview settings",
     });
   }
 };

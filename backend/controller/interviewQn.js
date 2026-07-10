@@ -3,10 +3,9 @@ import { ai } from "../ai/gemini.js";
 
 export const generateQuestions = async (req, res) => {
   try {
-  
     const userId = req.user.userId;
 
-    // Fetch interview 
+    // Fetch interview
     const [rows] = await pool.execute(
       `SELECT
         role,
@@ -81,6 +80,81 @@ export const generateQuestions = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to generate questions",
+    });
+  }
+};
+
+export const checkAnswers = async (req, res) => {
+  try {
+    const { questions, answers } = req.body;
+
+    if (!questions || !answers) {
+      return res.status(400).json({
+        success: false,
+        message: "Questions and answers are required",
+      });
+    }
+
+    const prompt = `
+            You are a Senior Technical Interviewer.
+
+            Evaluate each interview answer.
+
+            For every answer:
+
+            - Give score out of 10
+            - Explain what is good
+            - Explain what is missing
+            - Give the ideal answer briefly
+
+            Return ONLY valid JSON.
+
+            Questions:
+            ${JSON.stringify(questions)}
+
+            Answers:
+            ${JSON.stringify(answers)}
+
+            Return format:
+
+            {
+              "results":[
+                {
+                  "question":"",
+                  "score":8,
+                  "feedback":"",
+                  "idealAnswer":""
+                }
+              ],
+              "overallScore":80,
+              "summary":""
+            }
+            `;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+    });
+
+    let text = response.text;
+
+    text = text
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
+
+    const result = JSON.parse(text);
+
+    return res.json({
+      success: true,
+      result,
+    });
+  } catch (err) {
+    console.log(err);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to evaluate answers",
     });
   }
 };

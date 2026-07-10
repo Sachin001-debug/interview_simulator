@@ -37,7 +37,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Main Content Area */}
-        <div className="rounded-3xl text-white bg-[#2A0F24]/80 backdrop-blur-2xl border border-pink-900/30 p-8 h-[100dvh]">
+        <div className="rounded-3xl text-white bg-[#2A0F24]/80 backdrop-blur-2xl border border-pink-900/30 p-8 h-auto">
           <Outlet />
         </div>
       </main>
